@@ -1,0 +1,54 @@
+-- CSELEC1C Course Project (TEDW). Practice data made for this course, not real records.
+\set ON_ERROR_STOP on
+SET client_min_messages = warning;
+-- Change batch for the Registrar. Run once, AFTER your first full load. Note your watermark first.
+-- Late-encoded enrollments, students who dropped, and newly approved program shifts.
+
+BEGIN;
+DO $$ BEGIN IF EXISTS (SELECT 1 FROM src.enrollments WHERE updated_at >= '2026-06-08') THEN
+  RAISE EXCEPTION 'This file was already applied. Run the 01 source file again to start over.'; END IF; END $$;
+
+COPY src.enrollments (enrollment_id, student_id, course_code, section_code, academic_term, enrolled_at, status, units, updated_at) FROM stdin WITH (FORMAT csv);
+E110001,S2025130,CS103,A,2025-2,2026-01-16 12:16:47,ENROLLED,3,2026-06-08 09:00:00
+E110002,S2025213,MATH102,A,2025-2,2026-01-23 14:18:57,ENROLLED,5,2026-06-08 09:07:00
+E110003,S2023114,ACC101,A,2025-2,2026-01-19 10:25:49,ENROLLED,3,2026-06-08 09:14:00
+E110004,S2025209,ECO101,D,2025-2,2026-01-13 10:24:10,ENROLLED,3,2026-06-08 09:21:00
+E110005,S2024103,LIT201,A,2025-2,2026-01-17 10:41:57,ENROLLED,3,2026-06-08 09:28:00
+E110006,S2022115,CE201,A,2025-2,2026-01-20 15:37:42,ENROLLED,4,2026-06-08 09:35:00
+E110007,S2025171,ENG102,C,2025-2,2026-01-15 17:33:30,ENROLLED,3,2026-06-08 09:42:00
+E110008,S2022159,IT101,A,2025-2,2026-01-23 12:47:45,ENROLLED,3,2026-06-08 09:49:00
+E110009,S2022187,CE201,A,2025-2,2026-01-20 16:49:30,ENROLLED,4,2026-06-08 09:56:00
+E110010,S2022151,CS201,A,2025-2,2026-01-19 08:15:03,ENROLLED,3,2026-06-08 10:03:00
+E110011,S2022184,CHM101,A,2025-2,2026-01-21 12:15:26,ENROLLED,4,2026-06-08 10:10:00
+E110012,S2024108,EE201,A,2025-2,2026-01-21 14:50:50,ENROLLED,4,2026-06-08 10:17:00
+E110013,S2022179,BA101,A,2025-2,2026-01-21 15:31:35,ENROLLED,3,2026-06-08 10:24:00
+E110014,S2025181,MKT101,A,2025-2,2026-01-18 17:06:34,ENROLLED,3,2026-06-08 10:31:00
+E110015,S2023199,CS202,B,2025-2,2026-01-20 15:41:12,ENROLLED,3,2026-06-08 10:38:00
+E110016,S2025140,CS202,B,2025-2,2026-01-15 11:32:03,ENROLLED,3,2026-06-08 10:45:00
+E110017,S2022109,COM101,C,2025-2,2026-01-21 08:23:56,ENROLLED,3,2026-06-08 10:52:00
+E110018,S2022130,PHL101,C,2025-2,2026-01-23 13:12:17,ENROLLED,3,2026-06-08 10:59:00
+\.
+
+UPDATE src.enrollments SET status = 'DROPPED', updated_at = '2026-06-08 12:00:00' WHERE enrollment_id = 'E103073';
+UPDATE src.enrollments SET status = 'DROPPED', updated_at = '2026-06-08 12:05:00' WHERE enrollment_id = 'E102242';
+UPDATE src.enrollments SET status = 'DROPPED', updated_at = '2026-06-08 12:10:00' WHERE enrollment_id = 'E101949';
+UPDATE src.enrollments SET status = 'DROPPED', updated_at = '2026-06-08 12:15:00' WHERE enrollment_id = 'E102364';
+UPDATE src.enrollments SET status = 'DROPPED', updated_at = '2026-06-08 12:20:00' WHERE enrollment_id = 'E103216';
+UPDATE src.enrollments SET status = 'DROPPED', updated_at = '2026-06-08 12:25:00' WHERE enrollment_id = 'E102735';
+UPDATE src.enrollments SET status = 'DROPPED', updated_at = '2026-06-08 12:30:00' WHERE enrollment_id = 'E101735';
+UPDATE src.enrollments SET status = 'DROPPED', updated_at = '2026-06-08 12:35:00' WHERE enrollment_id = 'E103411';
+UPDATE src.enrollments SET status = 'DROPPED', updated_at = '2026-06-08 12:40:00' WHERE enrollment_id = 'E100761';
+UPDATE src.enrollments SET status = 'DROPPED', updated_at = '2026-06-08 12:45:00' WHERE enrollment_id = 'E103928';
+UPDATE src.enrollments SET status = 'DROPPED', updated_at = '2026-06-08 12:50:00' WHERE enrollment_id = 'E101302';
+UPDATE src.enrollments SET status = 'DROPPED', updated_at = '2026-06-08 12:55:00' WHERE enrollment_id = 'E100511';
+COPY src.program_shifts (shift_id, student_id, from_program, to_program, effective_date, approved_at) FROM stdin WITH (FORMAT csv);
+PS1101,S2024169,ABELS,BSBIO,2026-06-01,2026-06-09 09:00:00
+PS1102,S2024119,BSBA,BSIS,2026-06-01,2026-06-09 09:11:00
+PS1103,S2024117,ABELS,BSBIO,2026-06-01,2026-06-09 09:22:00
+PS1104,S2025117,BSME,BSBIO,2026-06-01,2026-06-09 09:33:00
+PS1105,S2024189,BSBIO,BSME,2026-06-01,2026-06-09 09:44:00
+PS1106,S2024129,ABCOMM,BSEE,2026-06-01,2026-06-09 09:55:00
+\.
+
+COMMIT;
+\echo 'Change batch applied.'
